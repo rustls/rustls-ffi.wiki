@@ -45,3 +45,37 @@ export LD_LIBRARY_PATH=/usr/local/lib
 ./src/curl --version # verify the first line contains "rustls" and "Hyper"
 ./src/curl https://httpbin.org/headers -i
 ```
+
+Or you can build with this Dockerfile:
+
+```docker
+FROM buildpack-deps:focal-scm
+RUN mkdir /home/safety
+ENV HOME /home/safety
+WORKDIR /home/safety
+RUN curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs > rustup-init.sh
+RUN sh rustup-init.sh -y
+ENV PATH $HOME/.cargo/bin:$PATH
+RUN git clone https://github.com/abetterinternet/crustls $HOME/rust/crustls
+RUN git clone https://github.com/hyperium/hyper $HOME/rust/hyper
+RUN git clone https://github.com/curl/curl/ $HOME/c/curl
+
+RUN apt update
+RUN apt install -y make clang autoconf libtool
+
+WORKDIR $HOME/rust/crustls
+RUN make
+RUN make install
+
+WORKDIR $HOME/rust/hyper
+RUN RUSTFLAGS="--cfg hyper_unstable_ffi" cargo build --features client,http1,http2,ffi
+RUN install target/debug/libhyper.a /usr/local/lib/
+RUN install target/debug/libhyper.so /usr/local/lib/
+RUN install capi/include/hyper.h /usr/local/include/
+
+WORKDIR $HOME/c/curl
+RUN autoreconf -fi
+RUN ./configure --with-hyper --with-rustls --without-ssl --enable-debug LDFLAGS=-L/usr/local/lib/
+ENV LD_LIBRARY_PATH=/usr/local/lib
+RUN make -j12
+```
