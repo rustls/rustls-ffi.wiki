@@ -5,8 +5,8 @@ Install the Rust toolchain: https://rustup.rs/
 Clone, build, and install crustls:
 
 ```sh
-git clone https://github.com/abetterinternet/crustls $HOME/rust/crustls
-cd $HOME/rust/crustls
+git clone https://github.com/rustls/rustls-ffi $HOME/rust/rustls-ffi
+cd $HOME/rust/rustls-ffi
 make
 sudo make install
 ```
@@ -56,14 +56,14 @@ WORKDIR /home/safety
 RUN curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs > rustup-init.sh
 RUN sh rustup-init.sh -y
 ENV PATH $HOME/.cargo/bin:$PATH
-RUN git clone https://github.com/abetterinternet/crustls $HOME/rust/crustls
+RUN git clone https://github.com/rustls/rustls-ffi $HOME/rust/rustls-ffi
 RUN git clone https://github.com/hyperium/hyper $HOME/rust/hyper
 RUN git clone https://github.com/curl/curl/ $HOME/c/curl
 
 RUN apt update
 RUN apt install -y make clang autoconf libtool
 
-WORKDIR $HOME/rust/crustls
+WORKDIR $HOME/rust/rustls-ffi
 RUN make
 RUN make install
 
